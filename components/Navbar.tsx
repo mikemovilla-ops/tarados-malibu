@@ -96,6 +96,13 @@ export default function Navbar() {
               Pagos
             </Link>
           )}
+          {/* TEMPORAL: solo el admin ve el enlace mientras las campañas no
+              se anuncien al equipo — quitar el && cuando toque. */}
+          {status === "authenticated" && !!session?.user?.isAdmin && (
+            <Link href="/campana-socios" onClick={(e) => navegar(e, "/campana-socios")} className={enlaceClass}>
+              Campañas
+            </Link>
+          )}
           {status === "authenticated" && (
             <Link href="/ajustes" onClick={(e) => navegar(e, "/ajustes")} className={enlaceClass}>
               Ajustes

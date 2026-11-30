@@ -11,7 +11,7 @@ export default async function EstadisticasPage() {
   if (!session) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
-        <h1 className="font-display text-2xl">Estadísticas</h1>
+        <h1 className="font-display text-2xl">Estadísticas 26/27</h1>
         <p className="text-chalk/60">Entra con Google para verlas.</p>
         <BotonEntrarGoogle className="bg-amarillo text-pitchdark font-medium px-4 py-2 rounded-md hover:bg-amarillobrillante transition inline-block" />
       </div>
@@ -23,7 +23,7 @@ export default async function EstadisticasPage() {
   if (!puedeVerDetalles(rol)) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
-        <h1 className="font-display text-2xl">Estadísticas</h1>
+        <h1 className="font-display text-2xl">Estadísticas 26/27</h1>
         <p className="text-chalk/60">Todavía no puedes ver esto — pídele al admin que te clasifique primero.</p>
       </div>
     );
@@ -34,7 +34,7 @@ export default async function EstadisticasPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 space-y-4">
       <div>
-        <h1 className="font-display text-2xl">Estadísticas</h1>
+        <h1 className="font-display text-2xl">Estadísticas 26/27</h1>
         <p className="text-chalk/40 text-xs pt-1">Solo cuentan los partidos con la jornada ya cerrada por el admin.</p>
       </div>
 

@@ -115,6 +115,7 @@ model User {
   votosRecibidos   VotoPremio[] @relation("VotosRecibidos")
   asistenciasSocio AsistenciaSocio[]
   asistenciasPizza AsistenciaPizza[]
+  apadrinamientos  SocioApadrinado[]
 
   @@map("users")
 }
@@ -394,6 +395,41 @@ model Anuncio {
   updatedAt DateTime @updatedAt
 
   @@map("anuncios")
+}
+
+// Precio actual de la cuota de socio de la campaña de captación (regalo:
+// un neceser) — fila única "actual", igual que Anuncio. El admin lo puede
+// cambiar sin tocar las filas ya creadas, que guardan el precio que tenían
+// en el momento de darse de alta (ver SocioApadrinado.precio).
+model CampanaSocios {
+  id     String @id @default("actual")
+  precio Float  @default(0)
+
+  @@map("campana_socios")
+}
+
+// Campaña de captación de nuevos socios: cada jugador o socio puede
+// apuntar a quién ha apadrinado. El nuevo socio no tiene por qué tener
+// cuenta en la app, así que solo se guarda su nombre, no un userId. El
+// pago va en dos pasos: el nuevo socio le paga al padrino en persona
+// (pagadoAlPadrino) y el padrino le hace llegar ese dinero al admin
+// (padrinoHaPagado) — pueden no coincidir en el tiempo.
+model SocioApadrinado {
+  id              String   @id @default(cuid())
+  nombre          String
+  padrinoId       String
+  fechaAlta       DateTime @default(now())
+  // El precio de la campaña en el momento de darse de alta — si luego el
+  // admin lo cambia, esta fila no se ve afectada.
+  precio          Float    @default(0)
+  pagadoAlPadrino Boolean  @default(false)
+  padrinoHaPagado Boolean  @default(false)
+  regaloRecibido  Boolean  @default(false)
+  createdAt       DateTime @default(now())
+
+  padrino User @relation(fields: [padrinoId], references: [id], onDelete: Cascade)
+
+  @@map("socios_apadrinados")
 }
 
 // Foro tipo comentarios: temas (padreId null) y respuestas planas (un solo

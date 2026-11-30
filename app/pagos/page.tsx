@@ -17,7 +17,7 @@ export default async function PagosPage() {
   if (!session) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
-        <h1 className="font-display text-2xl">Pagos</h1>
+        <h1 className="font-display text-2xl">Pagos 26/27</h1>
         <p className="text-chalk/60">Entra con Google para ver el estado de tus pagos.</p>
         <BotonEntrarGoogle className="bg-amarillo text-pitchdark font-medium px-4 py-2 rounded-md hover:bg-amarillobrillante transition inline-block" />
       </div>
@@ -28,7 +28,7 @@ export default async function PagosPage() {
     if (rol === "JUGADOR" && estado !== "ACTIVO") {
       return (
         <div className="max-w-2xl mx-auto px-4 py-10 space-y-3">
-          <h1 className="font-display text-2xl">Pagos</h1>
+          <h1 className="font-display text-2xl">Pagos 26/27</h1>
           <p className="text-chalk/50 text-sm">Los pagos del equipo son solo para jugadores activos.</p>
         </div>
       );
@@ -147,7 +147,7 @@ export default async function PagosPage() {
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 space-y-10">
-      <h1 className="font-display text-2xl">Pagos</h1>
+      <h1 className="font-display text-2xl">Pagos 26/27</h1>
 
       <BloquePagos
         titulo="Jugadores"

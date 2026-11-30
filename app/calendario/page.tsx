@@ -16,7 +16,7 @@ export default async function CalendarioPage() {
   if (!session) {
     return (
       <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
-        <h1 className="font-display text-2xl">Calendario</h1>
+        <h1 className="font-display text-2xl">Calendario 26/27</h1>
         <p className="text-chalk/60">Entra con Google para verlo.</p>
         <BotonEntrarGoogle className="bg-amarillo text-pitchdark font-medium px-4 py-2 rounded-md hover:bg-amarillobrillante transition inline-block" />
       </div>
@@ -173,7 +173,7 @@ export default async function CalendarioPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-10 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-2xl">Calendario</h1>
+        <h1 className="font-display text-2xl">Calendario 26/27</h1>
         {esAdmin && <FormNuevoPartido />}
       </div>
 
