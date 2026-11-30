@@ -24,6 +24,15 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.8.2",
+    fecha: "2026-11-30",
+    cambios: [
+      "Un jugador que ha dicho \"No voy\" (sanción, lesión...) puede declarar que viene a ver el partido igual que un socio, y si el admin lo confirma, vota Jugador Essenzal y ¡Vaya día! aunque no haya sido convocado.",
+      "Al cerrar la jornada, se ve quién vino a verlo (socios y jugadores no convocados confirmados como asistentes).",
+      "El registro de actividad del partido (solo admin) también anota cuando alguien vota, sin decir a quién.",
+    ],
+  },
+  {
     version: "2.8.1",
     fecha: "2026-11-28",
     cambios: [

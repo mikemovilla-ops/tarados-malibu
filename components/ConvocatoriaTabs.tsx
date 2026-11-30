@@ -17,10 +17,10 @@ type FilaConvocatoria = {
 type Socio = { id: string; name: string | null; apodo: string | null };
 type EstadoAsistencia = { declarado: boolean; confirmado: boolean };
 
-// La convocatoria de jugadores y la asistencia de socios son dos cosas
-// distintas (goles/tarjetas no pintan nada para quien no juega) pero viven
-// en el mismo sitio de la página — una pestaña para cada una, en vez de
-// una sección aparte para los socios.
+// La convocatoria de jugadores y quién vino solo a ver el partido (socios,
+// o jugadores que dijeron "No voy" pero vinieron) son dos cosas distintas
+// (goles/tarjetas no pintan nada ahí) pero viven en el mismo sitio de la
+// página — una pestaña para cada una.
 export default function ConvocatoriaTabs({
   partidoId,
   jugadores,
@@ -53,7 +53,7 @@ export default function ConvocatoriaTabs({
             tab === "socios" ? "bg-amarillo text-pitchdark" : "bg-pitchdark border border-chalk/20 text-chalk/60"
           }`}
         >
-          Socios
+          Asistentes
         </button>
       </div>
       {tab === "jugadores" ? (

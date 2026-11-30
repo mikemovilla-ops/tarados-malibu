@@ -43,7 +43,7 @@ export default async function PartidoPage({ params }: { params: { id: string } }
       convocatorias: { include: { user: { select: { id: true, name: true, apodo: true, dorsal: true, image: true } } } },
       jugadorEssenzal: { select: { name: true, apodo: true } },
       jugadorVayaDia: { select: { name: true, apodo: true } },
-      asistenciasSocio: true,
+      asistenciasSocio: { include: { user: { select: { name: true, apodo: true } } } },
       asistenciasPizza: { include: { user: { select: { name: true, apodo: true } } } },
       recordatoriosEnviados: { orderBy: { enviadoEn: "desc" } },
       eventos: { orderBy: { fecha: "desc" } },
@@ -194,6 +194,19 @@ export default async function PartidoPage({ params }: { params: { id: string } }
   }
   const miAsistencia = session ? asistenciaInicial[session.user.id] : undefined;
   const esAsistenteConfirmado = miAsistencia?.confirmado ?? false;
+
+  // Un jugador que ha dicho "No voy" puede no poder jugar (sanción,
+  // lesión...) y aun así venir a ver el partido — igual que un socio, se
+  // autodeclara y el admin lo confirma; confirmado, puede votar los
+  // premios sin haber sido convocado.
+  const jugadoresNoVan = gruposDisponibilidad.NO_VOY;
+  const puedeDeclararAsistencia = rol === "SOCIO" || (rol === "JUGADOR" && miDisponibilidad === "NO_VOY");
+  // Para el admin: a quién puede confirmar como asistente (socios +
+  // jugadores que han dicho que no van) — ver AsistenciaSociosEditor.
+  const candidatosAsistencia = [...socios, ...jugadoresNoVan];
+  // Una vez cerrada la jornada, se enseña quién vino de verdad a verlo
+  // (socios y jugadores no convocados), para que quede constancia.
+  const asistentesConfirmados = partido.asistenciasSocio.filter((a) => a.confirmado);
 
   // 🍕 Recuento aproximado para la pizzería — jugadores, socios, parejas,
   // hijos... cualquiera que haya marcado que va, más sus acompañantes.
@@ -402,7 +415,7 @@ export default async function PartidoPage({ params }: { params: { id: string } }
       </>
       )}
 
-      {rol === "SOCIO" && !partido.cerrado && (
+      {puedeDeclararAsistencia && !partido.cerrado && (
         <section className="card p-4 space-y-2">
           <h2 className="font-display text-base">¿Vienes a verlo?</h2>
           <DeclararAsistencia
@@ -410,6 +423,15 @@ export default async function PartidoPage({ params }: { params: { id: string } }
             declaradoInicial={miAsistencia?.declarado ?? false}
             pizzaInicial={miPizza}
           />
+        </section>
+      )}
+
+      {partido.cerrado && asistentesConfirmados.length > 0 && (
+        <section className="card p-4 space-y-2">
+          <h2 className="font-display text-base">Vinieron a verlo</h2>
+          <p className="text-chalk/70 text-sm">
+            {asistentesConfirmados.map((a) => nombreMostrado(a.user)).join(", ")}
+          </p>
         </section>
       )}
 
@@ -574,7 +596,7 @@ export default async function PartidoPage({ params }: { params: { id: string } }
                       partidoId={partido.id}
                       jugadores={jugadores}
                       convocatoriaInicial={convocatoriaInicial}
-                      socios={socios}
+                      socios={candidatosAsistencia}
                       asistenciaInicial={asistenciaInicial}
                     />
                   </SeccionEditable>
@@ -583,7 +605,7 @@ export default async function PartidoPage({ params }: { params: { id: string } }
                     partidoId={partido.id}
                     jugadores={jugadores}
                     convocatoriaInicial={convocatoriaInicial}
-                    socios={socios}
+                    socios={candidatosAsistencia}
                     asistenciaInicial={asistenciaInicial}
                   />
                 )}

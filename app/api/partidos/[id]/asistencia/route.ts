@@ -7,7 +7,9 @@ import { nombreMostrado } from "@/lib/jugadores";
 
 // Un socio se autodeclara "voy a ver este partido" — solo una intención,
 // igual que responder disponibilidad; el admin es quien la confirma de
-// verdad con el PATCH de aquí abajo (ver AsistenciaSociosEditor).
+// verdad con el PATCH de aquí abajo (ver AsistenciaSociosEditor). Un
+// jugador que ha dicho "No voy" puede hacer lo mismo: no jugar (sanción,
+// lesión...) no significa no venir a verlo.
 export async function PUT(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -18,11 +20,9 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     where: { id: session.user.id },
     select: { rol: true, name: true, apodo: true },
   });
-  if (usuario?.rol !== "SOCIO") {
-    return NextResponse.json({ error: "Solo los socios pueden declarar que van a ver un partido." }, { status: 403 });
+  if (!usuario) {
+    return NextResponse.json({ error: "Usuario no encontrado." }, { status: 404 });
   }
-
-  const { declarado } = (await req.json()) as { declarado: boolean };
 
   const partido = await prisma.partido.findUnique({ where: { id: params.id }, select: { cerrado: true } });
   if (!partido) {
@@ -31,6 +31,23 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   if (partido.cerrado) {
     return NextResponse.json({ error: "La jornada ya está cerrada." }, { status: 400 });
   }
+
+  let autorizado = usuario.rol === "SOCIO";
+  if (!autorizado && usuario.rol === "JUGADOR") {
+    const convocatoria = await prisma.convocatoria.findUnique({
+      where: { partidoId_userId: { partidoId: params.id, userId: session.user.id } },
+      select: { disponibilidad: true },
+    });
+    autorizado = convocatoria?.disponibilidad === "NO_VOY";
+  }
+  if (!autorizado) {
+    return NextResponse.json(
+      { error: "Solo los socios, o jugadores que han dicho \"No voy\", pueden declarar que vienen a ver un partido." },
+      { status: 403 }
+    );
+  }
+
+  const { declarado } = (await req.json()) as { declarado: boolean };
 
   await prisma.asistenciaSocio.upsert({
     where: { partidoId_userId: { partidoId: params.id, userId: session.user.id } },

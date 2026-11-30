@@ -7,12 +7,12 @@ import { nombreMostrado } from "@/lib/jugadores";
 type Socio = { id: string; name: string | null; apodo: string | null };
 type Estado = { declarado: boolean; confirmado: boolean };
 
-// El admin confirma qué socios vinieron de verdad a ver el partido — mismo
+// El admin confirma quién vino de verdad a ver el partido sin jugar —
+// socios, y jugadores que dijeron "No voy" pero vinieron igualmente — mismo
 // patrón que ConvocatoriaEditor: los cambios se quedan en local hasta que
 // se pulsa "Guardar", no se manda una petición por cada clic. Puede
-// confirmar a cualquier socio aunque no se haya autodeclarado él mismo (ver
-// DeclararAsistencia). Solo un socio confirmado puede votar los premios
-// del partido.
+// confirmar a cualquiera aunque no se haya autodeclarado (ver
+// DeclararAsistencia). Solo confirmado puede votar los premios del partido.
 export default function AsistenciaSociosEditor({
   partidoId,
   socios,
@@ -60,7 +60,7 @@ export default function AsistenciaSociosEditor({
   }
 
   if (socios.length === 0) {
-    return <p className="text-chalk/50 text-sm">Todavía no hay ningún socio.</p>;
+    return <p className="text-chalk/50 text-sm">Todavía no hay nadie que pueda venir solo a verlo.</p>;
   }
 
   return (

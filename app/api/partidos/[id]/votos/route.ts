@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { registrarEvento } from "@/lib/eventos";
+import { nombreMostrado } from "@/lib/jugadores";
+
+const ETIQUETA_PREMIO: Record<string, string> = {
+  ESSENZAL: "🏆 Jugador Essenzal",
+  VAYA_DIA: "🙈 ¡Vaya día!",
+};
 
 const TIPOS = ["ESSENZAL", "VAYA_DIA"] as const;
 
@@ -58,6 +65,13 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     update: { candidatoId },
     create: { partidoId: params.id, votanteId: session.user.id, candidatoId, tipo: tipo as any },
   });
+
+  // No se dice a quién ha votado — el recuento se ve aparte, esto es solo
+  // para que el admin note que alguien ha votado (o cambiado su voto).
+  const votante = await prisma.user.findUnique({ where: { id: session.user.id }, select: { name: true, apodo: true } });
+  if (votante) {
+    await registrarEvento(params.id, `${nombreMostrado(votante)} ha votado a ${ETIQUETA_PREMIO[tipo]}`);
+  }
 
   return NextResponse.json({ ok: true });
 }
