@@ -62,12 +62,10 @@ function IconoPerfil({ activo }: { activo: boolean }) {
 
 function MenuPerfil({
   autenticado,
-  esAdmin,
   onNavegar,
   onSalir,
 }: {
   autenticado: boolean;
-  esAdmin: boolean;
   onNavegar: (e: React.MouseEvent, href: string) => void;
   onSalir: () => void;
 }) {
@@ -79,9 +77,7 @@ function MenuPerfil({
           Pagos
         </Link>
       )}
-      {/* TEMPORAL: solo el admin ve el enlace mientras las campañas no se
-          anuncien al equipo — quitar el && cuando toque. */}
-      {autenticado && esAdmin && (
+      {autenticado && (
         <Link href="/campana-socios" className={enlaceClass} onClick={(e) => onNavegar(e, "/campana-socios")}>
           Campañas
         </Link>
@@ -157,7 +153,6 @@ export default function BottomNav() {
         {menuAbierto && (
           <MenuPerfil
             autenticado={status === "authenticated"}
-            esAdmin={!!session?.user?.isAdmin}
             onNavegar={navegar}
             onSalir={() => {
               setMenuAbierto(false);

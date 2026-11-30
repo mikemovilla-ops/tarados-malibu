@@ -400,10 +400,14 @@ model Anuncio {
 // Precio actual de la cuota de socio de la campaña de captación (regalo:
 // un neceser) — fila única "actual", igual que Anuncio. El admin lo puede
 // cambiar sin tocar las filas ya creadas, que guardan el precio que tenían
-// en el momento de darse de alta (ver SocioApadrinado.precio).
+// en el momento de darse de alta (ver SocioApadrinado.precio). `publicada`
+// decide si la ve todo el equipo o solo el admin — así, cuando se anuncie
+// la campaña, basta con que el admin pulse un botón en la propia página,
+// sin que haga falta desplegar nada.
 model CampanaSocios {
-  id     String @id @default("actual")
-  precio Float  @default(0)
+  id        String  @id @default("actual")
+  precio    Float   @default(0)
+  publicada Boolean @default(false)
 
   @@map("campana_socios")
 }

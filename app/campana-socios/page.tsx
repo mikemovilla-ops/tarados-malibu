@@ -1,10 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { fechaHoraMadrid } from "@/lib/fechas";
 import { getViewer, puedeVerDetalles } from "@/lib/viewer";
-import { getPrecioCampanaSocios } from "@/lib/campanaSocios";
+import { getCampanaSocios } from "@/lib/campanaSocios";
 import BotonEntrarGoogle from "@/components/BotonEntrarGoogle";
 import FormNuevoApadrinado from "@/components/FormNuevoApadrinado";
 import FormPrecioCampana from "@/components/FormPrecioCampana";
+import FormPublicarCampana from "@/components/FormPublicarCampana";
 import TablaApadrinados from "@/components/TablaApadrinados";
 import PestanasCampana from "@/components/PestanasCampana";
 
@@ -39,20 +40,7 @@ export default async function CampanaSociosPage() {
     );
   }
 
-  // TEMPORAL: mientras no se anuncien las campañas al equipo, solo las ve
-  // el admin — quitar este bloque (y los && esAdmin marcados "TEMPORAL" en
-  // Navbar/BottomNav) para que vuelva a verlas cualquier jugador o socio,
-  // como el resto de la página ya está pensada.
-  if (!esAdmin) {
-    return (
-      <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
-        <h1 className="font-display text-2xl">Campañas 26/27</h1>
-        <p className="text-chalk/60">Todavía no está disponible. ¡Vuelve pronto!</p>
-      </div>
-    );
-  }
-
-  const [filas, candidatosPadrino, precioActual] = await Promise.all([
+  const [filas, candidatosPadrino, { precio: precioActual, publicada }] = await Promise.all([
     prisma.socioApadrinado.findMany({
       orderBy: { fechaAlta: "desc" },
       include: { padrino: { select: { id: true, name: true, apodo: true } } },
@@ -62,8 +50,20 @@ export default async function CampanaSociosPage() {
       orderBy: [{ name: "asc" }],
       select: { id: true, name: true, apodo: true },
     }),
-    getPrecioCampanaSocios(),
+    getCampanaSocios(),
   ]);
+
+  // Mientras el admin no la publique, solo la ve él — un simple valor en
+  // la base de datos (ver FormPublicarCampana), no un bloque de código que
+  // haya que quitar y desplegar de nuevo.
+  if (!esAdmin && !publicada) {
+    return (
+      <div className="max-w-2xl mx-auto px-4 py-10 text-center space-y-3">
+        <h1 className="font-display text-2xl">Campañas 26/27</h1>
+        <p className="text-chalk/60">Todavía no está disponible. ¡Vuelve pronto!</p>
+      </div>
+    );
+  }
 
   const totalAltas = filas.length;
   const pagadoAlPadrino = filas.filter((f) => f.pagadoAlPadrino).length;
@@ -89,6 +89,8 @@ export default async function CampanaSociosPage() {
         <h1 className="font-display text-2xl">Campañas 26/27</h1>
         <p className="text-chalk/60 text-sm">Captación de socios y lotería de Navidad.</p>
       </div>
+
+      {esAdmin && <FormPublicarCampana publicadaInicial={publicada} />}
 
       <PestanasCampana
         socios={

@@ -24,6 +24,14 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.1",
+    fecha: "2026-11-30",
+    cambios: [
+      "En Calendario, los partidos jugados se agrupan por competición (Liga, Copa, Amistoso...) en vez de ir todos en una sola lista.",
+      "En Calendario, el resultado y la flechita de cada partido quedan alineados en columna, en vez de moverse según lo largo que sea el nombre del rival.",
+    ],
+  },
+  {
     version: "2.9.0",
     fecha: "2026-11-30",
     cambios: [

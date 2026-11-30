@@ -52,6 +52,17 @@ export default async function CalendarioPage() {
   const proximos = partidos.filter((p) => !p.cerrado);
   const pasados = partidos.filter((p) => p.cerrado).reverse();
 
+  // Agrupados por competición (Liga, Copa, Amistoso...) para que la lista
+  // de jugados no se vuelva un muro según pasan las jornadas — el orden de
+  // los grupos sale solo del primer partido de cada uno (ya ordenados del
+  // más reciente al más antiguo), sin tener que decidir un orden aparte.
+  const pasadosPorCompeticion = new Map<string, typeof pasados>();
+  for (const p of pasados) {
+    const grupo = pasadosPorCompeticion.get(p.competicion);
+    if (grupo) grupo.push(p);
+    else pasadosPorCompeticion.set(p.competicion, [p]);
+  }
+
   const puedeVerDetalle = puedeVerDetalles(rol);
 
   // Mi pizza (ver AsistenciaPizza) para cada partido de la lista, para no
@@ -94,7 +105,7 @@ export default async function CalendarioPage() {
       : "SIN_RESPONDER";
     const contenido = (
       <>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="text-chalk truncate hover:underline">
             {p.esLocal ? "Tarados Malibú" : p.rival}
             <span className="text-chalk/40 text-xs mx-1.5 align-middle">vs</span>
@@ -138,12 +149,18 @@ export default async function CalendarioPage() {
             </p>
           )}
         </div>
-        {jugado && (
-          <p className={`font-display text-lg shrink-0 ${colorResultado}`}>
-            {p.esLocal ? p.golesFavor : p.golesContra} - {p.esLocal ? p.golesContra : p.golesFavor}
-          </p>
-        )}
-        {puedeVerDetalle && <span className="text-amarillobrillante text-lg font-bold shrink-0">›</span>}
+        {/* Resultado y flecha agrupados en una columna fija a la derecha
+            (en vez de repartidos con justify-between, que los desplazaba
+            según lo largo que fuera el nombre de cada rival) — así quedan
+            alineados en vertical de una fila a otra. */}
+        <div className="flex items-center gap-2 shrink-0">
+          {jugado && (
+            <p className={`font-display text-lg text-right min-w-[3.5rem] ${colorResultado}`}>
+              {p.esLocal ? p.golesFavor : p.golesContra} - {p.esLocal ? p.golesContra : p.golesFavor}
+            </p>
+          )}
+          {puedeVerDetalle && <span className="text-amarillobrillante text-lg font-bold">›</span>}
+        </div>
       </>
     );
 
@@ -193,9 +210,14 @@ export default async function CalendarioPage() {
         {pasados.length === 0 ? (
           <p className="text-chalk/50 text-sm">Todavía no hay partidos jugados.</p>
         ) : (
-          <div className="space-y-2">
-            {pasados.map((p) => (
-              <FilaPartido key={p.id} p={p} mostrarDisponibilidad={false} />
+          <div className="space-y-4">
+            {[...pasadosPorCompeticion.entries()].map(([competicion, partidosCompeticion]) => (
+              <div key={competicion} className="space-y-2">
+                <h3 className="text-chalk/50 text-xs uppercase tracking-wide">{competicion}</h3>
+                {partidosCompeticion.map((p) => (
+                  <FilaPartido key={p.id} p={p} mostrarDisponibilidad={false} />
+                ))}
+              </div>
             ))}
           </div>
         )}
