@@ -77,6 +77,7 @@ export default function TablaApadrinados({
     columna: "fechaAlta",
     direccion: "desc",
   });
+  const [filtroPadrino, setFiltroPadrino] = useState("");
 
   function cambiarOrden(columna: Columna) {
     setOrden((prev) =>
@@ -86,7 +87,16 @@ export default function TablaApadrinados({
     );
   }
 
-  const filasOrdenadas = [...filas].sort((a, b) => {
+  // Solo los padrinos que ya tienen alguna fila, no toda la plantilla —
+  // para no llenar el desplegable de gente que todavía no ha apadrinado a
+  // nadie. Con muchos apadrinados, filtrar por uno es más rápido que
+  // buscarlo a ojo entre todos.
+  const padrinosConFilas = [...new Map(filas.map((f) => [f.padrino.id, f.padrino])).values()].sort((a, b) =>
+    nombreMostrado(a).localeCompare(nombreMostrado(b))
+  );
+  const filasFiltradas = filtroPadrino ? filas.filter((f) => f.padrino.id === filtroPadrino) : filas;
+
+  const filasOrdenadas = [...filasFiltradas].sort((a, b) => {
     const factor = orden.direccion === "asc" ? 1 : -1;
     const va = valorOrden(a, orden.columna);
     const vb = valorOrden(b, orden.columna);
@@ -95,7 +105,29 @@ export default function TablaApadrinados({
   });
 
   return (
-    <div className="card overflow-hidden">
+    <div className="space-y-2">
+      {padrinosConFilas.length > 1 && (
+        <div className="flex items-center gap-2 text-sm">
+          <label className="text-chalk/50 text-xs">Padrino</label>
+          <select
+            value={filtroPadrino}
+            onChange={(e) => setFiltroPadrino(e.target.value)}
+            className="bg-pitchdark border border-chalk/20 rounded px-2 py-1 text-chalk text-sm"
+          >
+            <option value="">Todos ({filas.length})</option>
+            {padrinosConFilas.map((p) => (
+              <option key={p.id} value={p.id}>
+                {nombreMostrado(p)} ({filas.filter((f) => f.padrino.id === p.id).length})
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      <div className="card overflow-hidden">
+      {filasFiltradas.length === 0 ? (
+        <p className="text-chalk/50 text-sm p-4">Este padrino todavía no ha apadrinado a nadie.</p>
+      ) : (
+      <>
       <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
@@ -136,6 +168,9 @@ export default function TablaApadrinados({
           { icono: "🎁", etiqueta: "Regalo entregado" },
         ]}
       />
+      </>
+      )}
+      </div>
     </div>
   );
 }
