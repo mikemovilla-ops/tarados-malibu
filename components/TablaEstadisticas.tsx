@@ -48,6 +48,18 @@ export default function TablaEstadisticas({ ranking }: { ranking: FilaEstadistic
 
   return (
     <div className="card overflow-hidden">
+      <LeyendaIconos
+        items={[
+          { icono: "PJ", etiqueta: "Partidos jugados" },
+          { icono: "⚽", etiqueta: "Goles" },
+          { icono: "🥾", etiqueta: "Asistencias" },
+          { icono: "🟨", etiqueta: "Tarjetas amarillas" },
+          { icono: "🟥", etiqueta: "Tarjetas rojas" },
+          { icono: "🧤", etiqueta: "Goles encajados de portero" },
+          { icono: "🏆", etiqueta: "Veces Jugador Essenzal" },
+          { icono: "🙈", etiqueta: "Veces ¡Vaya día!" },
+        ]}
+      />
       <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
@@ -91,18 +103,6 @@ export default function TablaEstadisticas({ ranking }: { ranking: FilaEstadistic
         </tbody>
       </table>
       </div>
-      <LeyendaIconos
-        items={[
-          { icono: "PJ", etiqueta: "Partidos jugados" },
-          { icono: "⚽", etiqueta: "Goles" },
-          { icono: "🥾", etiqueta: "Asistencias" },
-          { icono: "🟨", etiqueta: "Tarjetas amarillas" },
-          { icono: "🟥", etiqueta: "Tarjetas rojas" },
-          { icono: "🧤", etiqueta: "Goles encajados de portero" },
-          { icono: "🏆", etiqueta: "Veces Jugador Essenzal" },
-          { icono: "🙈", etiqueta: "Veces ¡Vaya día!" },
-        ]}
-      />
     </div>
   );
 }

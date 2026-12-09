@@ -128,6 +128,13 @@ export default function TablaApadrinados({
         <p className="text-chalk/50 text-sm p-4">Este padrino todavía no ha apadrinado a nadie.</p>
       ) : (
       <>
+      <LeyendaIconos
+        items={[
+          { icono: "🤝", etiqueta: "Pagó al padrino" },
+          { icono: "💶", etiqueta: "Padrino pagó al admin" },
+          { icono: "🎁", etiqueta: "Regalo entregado" },
+        ]}
+      />
       <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
@@ -161,13 +168,6 @@ export default function TablaApadrinados({
         </tbody>
       </table>
       </div>
-      <LeyendaIconos
-        items={[
-          { icono: "🤝", etiqueta: "Pagó al padrino" },
-          { icono: "💶", etiqueta: "Padrino pagó al admin" },
-          { icono: "🎁", etiqueta: "Regalo entregado" },
-        ]}
-      />
       </>
       )}
       </div>
@@ -196,14 +196,29 @@ function FilaApadrinadoTr({
   const [borrando, startBorrar] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function marcar(campo: "pagadoAlPadrino" | "padrinoHaPagado" | "regaloRecibido", valor: boolean) {
+  // Las tres casillas se marcan al momento (optimista) en vez de esperar a
+  // la respuesta del servidor y a que la página se refresque — en móvil,
+  // con más latencia, esa espera se notaba como que el toque "no iba bien".
+  const [casillas, setCasillas] = useState({
+    pagadoAlPadrino: fila.pagadoAlPadrino,
+    padrinoHaPagado: fila.padrinoHaPagado,
+    regaloRecibido: fila.regaloRecibido,
+  });
+
+  function marcar(campo: keyof typeof casillas, valor: boolean) {
+    const anterior = casillas[campo];
+    setCasillas((c) => ({ ...c, [campo]: valor }));
     startTransition(async () => {
       const res = await fetch(`/api/campana-socios/${fila.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [campo]: valor }),
       });
-      if (res.ok) router.refresh();
+      if (!res.ok) {
+        setCasillas((c) => ({ ...c, [campo]: anterior }));
+        return;
+      }
+      router.refresh();
     });
   }
 
@@ -307,13 +322,13 @@ function FilaApadrinadoTr({
         {Number.isInteger(fila.precio) ? fila.precio : fila.precio.toFixed(2)}€
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.pagadoAlPadrino} editable={puedeEditar} onChange={(v) => marcar("pagadoAlPadrino", v)} />
+        <Casilla marcado={casillas.pagadoAlPadrino} editable={puedeEditar} onChange={(v) => marcar("pagadoAlPadrino", v)} />
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.padrinoHaPagado} editable={esAdmin} onChange={(v) => marcar("padrinoHaPagado", v)} />
+        <Casilla marcado={casillas.padrinoHaPagado} editable={puedeEditar} onChange={(v) => marcar("padrinoHaPagado", v)} />
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.regaloRecibido} editable={esAdmin} onChange={(v) => marcar("regaloRecibido", v)} />
+        <Casilla marcado={casillas.regaloRecibido} editable={puedeEditar} onChange={(v) => marcar("regaloRecibido", v)} />
       </td>
       <td className="py-2 pr-3 pl-1 text-right">
         {puedeEditar && (

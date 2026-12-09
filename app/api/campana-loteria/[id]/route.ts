@@ -5,10 +5,10 @@ import { prisma } from "@/lib/prisma";
 import { registrarEventoCampana } from "@/lib/eventos";
 
 // El vendedor de la fila puede corregir el nombre/fecha/cantidad y marcar
-// que el comprador ya le ha pagado a él — eso lo ve de primera mano. Que
-// el vendedor le haya hecho llegar ese dinero al admin, que se le haya
-// entregado la participación, o quién es el vendedor, solo lo toca el
-// admin (es dinero/papeleta que pasa por sus manos).
+// las tres casillas de su propia fila (pagado al vendedor, vendedor
+// pagado al admin, participación entregada) — se confía en que sabe lo
+// que ha pasado con su propia venta. Reasignar a otro vendedor sigue
+// siendo solo del admin.
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -41,11 +41,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (body.fechaVenta !== undefined) data.fechaVenta = new Date(body.fechaVenta);
   if (body.cantidad !== undefined) data.cantidad = Math.max(1, Math.trunc(body.cantidad));
   if (body.pagadoAlVendedor !== undefined) data.pagadoAlVendedor = body.pagadoAlVendedor;
-  if (esAdmin) {
-    if (body.vendedorHaPagado !== undefined) data.vendedorHaPagado = body.vendedorHaPagado;
-    if (body.entregada !== undefined) data.entregada = body.entregada;
-    if (body.vendedorId !== undefined) data.vendedorId = body.vendedorId;
-  }
+  if (body.vendedorHaPagado !== undefined) data.vendedorHaPagado = body.vendedorHaPagado;
+  if (body.entregada !== undefined) data.entregada = body.entregada;
+  // Reasignar a otro vendedor sí que sigue siendo solo del admin.
+  if (esAdmin && body.vendedorId !== undefined) data.vendedorId = body.vendedorId;
 
   const actualizado = await prisma.participacionLoteria.update({ where: { id: params.id }, data });
 

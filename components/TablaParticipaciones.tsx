@@ -130,6 +130,13 @@ export default function TablaParticipaciones({
           <p className="text-chalk/50 text-sm p-4">Este vendedor todavía no ha vendido ninguna participación.</p>
         ) : (
           <>
+            <LeyendaIconos
+              items={[
+                { icono: "🤝", etiqueta: "Pagó al vendedor" },
+                { icono: "💶", etiqueta: "Vendedor pagó al admin" },
+                { icono: "🎟️", etiqueta: "Participación entregada" },
+              ]}
+            />
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
@@ -163,13 +170,6 @@ export default function TablaParticipaciones({
                 </tbody>
               </table>
             </div>
-            <LeyendaIconos
-              items={[
-                { icono: "🤝", etiqueta: "Pagó al vendedor" },
-                { icono: "💶", etiqueta: "Vendedor pagó al admin" },
-                { icono: "🎟️", etiqueta: "Participación entregada" },
-              ]}
-            />
           </>
         )}
       </div>
@@ -199,14 +199,29 @@ function FilaParticipacionTr({
   const [borrando, startBorrar] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  function marcar(campo: "pagadoAlVendedor" | "vendedorHaPagado" | "entregada", valor: boolean) {
+  // Las tres casillas se marcan al momento (optimista) en vez de esperar a
+  // la respuesta del servidor y a que la página se refresque — en móvil,
+  // con más latencia, esa espera se notaba como que el toque "no iba bien".
+  const [casillas, setCasillas] = useState({
+    pagadoAlVendedor: fila.pagadoAlVendedor,
+    vendedorHaPagado: fila.vendedorHaPagado,
+    entregada: fila.entregada,
+  });
+
+  function marcar(campo: keyof typeof casillas, valor: boolean) {
+    const anterior = casillas[campo];
+    setCasillas((c) => ({ ...c, [campo]: valor }));
     startTransition(async () => {
       const res = await fetch(`/api/campana-loteria/${fila.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ [campo]: valor }),
       });
-      if (res.ok) router.refresh();
+      if (!res.ok) {
+        setCasillas((c) => ({ ...c, [campo]: anterior }));
+        return;
+      }
+      router.refresh();
     });
   }
 
@@ -324,13 +339,13 @@ function FilaParticipacionTr({
         {fila.cantidad} · {Number.isInteger(total) ? total : total.toFixed(2)}€
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.pagadoAlVendedor} editable={puedeEditar} onChange={(v) => marcar("pagadoAlVendedor", v)} />
+        <Casilla marcado={casillas.pagadoAlVendedor} editable={puedeEditar} onChange={(v) => marcar("pagadoAlVendedor", v)} />
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.vendedorHaPagado} editable={esAdmin} onChange={(v) => marcar("vendedorHaPagado", v)} />
+        <Casilla marcado={casillas.vendedorHaPagado} editable={puedeEditar} onChange={(v) => marcar("vendedorHaPagado", v)} />
       </td>
       <td className="py-2 px-1 text-center">
-        <Casilla marcado={fila.entregada} editable={esAdmin} onChange={(v) => marcar("entregada", v)} />
+        <Casilla marcado={casillas.entregada} editable={puedeEditar} onChange={(v) => marcar("entregada", v)} />
       </td>
       <td className="py-2 pr-3 pl-1 text-right">
         {puedeEditar && (

@@ -4,11 +4,10 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { registrarEventoCampana } from "@/lib/eventos";
 
-// El padrino de la fila puede corregir el nombre/fecha y marcar que el
-// nuevo socio ya le ha pagado a él — eso lo ve de primera mano. Que el
-// padrino le haya hecho llegar ese dinero al admin, que haya recibido el
-// regalo, o quién es el padrino, solo lo toca el admin (es dinero/regalo
-// que pasa por sus manos).
+// El padrino de la fila puede corregir el nombre/fecha y marcar las tres
+// casillas de su propia fila (pagado al padrino, padrino pagado al admin,
+// regalo recibido) — se confía en que sabe lo que ha pasado con su propio
+// apadrinado. Reasignar a otro padrino sigue siendo solo del admin.
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
@@ -39,11 +38,10 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   if (body.nombre !== undefined) data.nombre = body.nombre.trim();
   if (body.fechaAlta !== undefined) data.fechaAlta = new Date(body.fechaAlta);
   if (body.pagadoAlPadrino !== undefined) data.pagadoAlPadrino = body.pagadoAlPadrino;
-  if (esAdmin) {
-    if (body.padrinoHaPagado !== undefined) data.padrinoHaPagado = body.padrinoHaPagado;
-    if (body.regaloRecibido !== undefined) data.regaloRecibido = body.regaloRecibido;
-    if (body.padrinoId !== undefined) data.padrinoId = body.padrinoId;
-  }
+  if (body.padrinoHaPagado !== undefined) data.padrinoHaPagado = body.padrinoHaPagado;
+  if (body.regaloRecibido !== undefined) data.regaloRecibido = body.regaloRecibido;
+  // Reasignar a otro padrino sí que sigue siendo solo del admin.
+  if (esAdmin && body.padrinoId !== undefined) data.padrinoId = body.padrinoId;
 
   const actualizado = await prisma.socioApadrinado.update({ where: { id: params.id }, data });
 

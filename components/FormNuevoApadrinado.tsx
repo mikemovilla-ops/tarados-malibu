@@ -8,8 +8,9 @@ import { nombreMostrado } from "@/lib/jugadores";
 type Candidato = { id: string; name: string | null; apodo: string | null };
 
 // El padrino normal se apunta a sí mismo sin elegir nada; solo el admin ve
-// el selector, para poder apuntar a alguien a nombre de otro si se lo han
-// dicho en persona.
+// el selector, con todos los candidatos (él incluido, si es jugador o
+// socio) — si se apadrina a sí mismo, elige su propio nombre como
+// cualquier otro, sin ningún atajo "en blanco = yo".
 export default function FormNuevoApadrinado({
   esAdmin,
   candidatosPadrino,
@@ -33,7 +34,7 @@ export default function FormNuevoApadrinado({
       const res = await fetch("/api/campana-socios", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ nombre, padrinoId: esAdmin && padrinoId ? padrinoId : undefined }),
+        body: JSON.stringify({ nombre, padrinoId: esAdmin ? padrinoId : undefined }),
       });
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
@@ -70,13 +71,16 @@ export default function FormNuevoApadrinado({
             </label>
             {esAdmin && (
               <label className="space-y-1 block">
-                <span className="text-chalk/60 text-xs">Padrino (déjalo en blanco para apuntarte tú)</span>
+                <span className="text-chalk/60 text-xs">Padrino</span>
                 <select
+                  required
                   value={padrinoId}
                   onChange={(e) => setPadrinoId(e.target.value)}
                   className="w-full bg-pitchdark border border-chalk/20 rounded px-2 py-1.5 text-chalk"
                 >
-                  <option value="">Yo mismo</option>
+                  <option value="" disabled>
+                    Elige quién apadrina
+                  </option>
                   {candidatosPadrino.map((c) => (
                     <option key={c.id} value={c.id}>
                       {nombreMostrado(c)}

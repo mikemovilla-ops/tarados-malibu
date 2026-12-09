@@ -24,6 +24,15 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.4",
+    fecha: "2026-12-09",
+    hito: true,
+    cambios: [
+      "Nueva sección \"Campañas\", con dos pestañas: apadrina a quien se haga socio del equipo (recibe un neceser de regalo), o apunta ventas de participaciones del décimo de lotería de Navidad — en las dos, el comprador/nuevo socio paga en persona a quien lo apadrina o se las vende, y esa persona le hace llegar el dinero al admin; el admin confirma cada paso y la entrega del regalo o la participación.",
+      "Las casillas de esas tablas se marcan al instante, sin esperar a que la página se refresque.",
+    ],
+  },
+  {
     version: "2.9.3",
     fecha: "2026-12-09",
     cambios: [

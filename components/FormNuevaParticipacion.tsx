@@ -8,8 +8,9 @@ import { nombreMostrado } from "@/lib/jugadores";
 type Candidato = { id: string; name: string | null; apodo: string | null };
 
 // El vendedor normal se apunta a sí mismo sin elegir nada; solo el admin
-// ve el selector, para poder apuntarlo a nombre de otro si se lo han
-// dicho en persona.
+// ve el selector, con todos los candidatos (él incluido, si es jugador o
+// socio) — si se vende a sí mismo, elige su propio nombre como cualquier
+// otro, sin ningún atajo "en blanco = yo".
 export default function FormNuevaParticipacion({
   esAdmin,
   candidatosVendedor,
@@ -37,7 +38,7 @@ export default function FormNuevaParticipacion({
         body: JSON.stringify({
           nombre,
           cantidad: Number(cantidad),
-          vendedorId: esAdmin && vendedorId ? vendedorId : undefined,
+          vendedorId: esAdmin ? vendedorId : undefined,
         }),
       });
       if (!res.ok) {
@@ -86,13 +87,16 @@ export default function FormNuevaParticipacion({
             </label>
             {esAdmin && (
               <label className="space-y-1 block">
-                <span className="text-chalk/60 text-xs">Vendedor (déjalo en blanco para apuntarte tú)</span>
+                <span className="text-chalk/60 text-xs">Vendedor</span>
                 <select
+                  required
                   value={vendedorId}
                   onChange={(e) => setVendedorId(e.target.value)}
                   className="w-full bg-pitchdark border border-chalk/20 rounded px-2 py-1.5 text-chalk"
                 >
-                  <option value="">Yo mismo</option>
+                  <option value="" disabled>
+                    Elige quién vende
+                  </option>
                   {candidatosVendedor.map((c) => (
                     <option key={c.id} value={c.id}>
                       {nombreMostrado(c)}
