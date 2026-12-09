@@ -1,22 +1,23 @@
 import { prisma } from "@/lib/prisma";
 import { fechaHoraMadrid } from "@/lib/fechas";
 import { getViewer, puedeVerDetalles } from "@/lib/viewer";
-import { getCampanaSocios } from "@/lib/campanaSocios";
+import { getCampanas } from "@/lib/campanaSocios";
 import BotonEntrarGoogle from "@/components/BotonEntrarGoogle";
 import FormNuevoApadrinado from "@/components/FormNuevoApadrinado";
+import FormNuevaParticipacion from "@/components/FormNuevaParticipacion";
 import FormPrecioCampana from "@/components/FormPrecioCampana";
 import FormPublicarCampana from "@/components/FormPublicarCampana";
 import TablaApadrinados from "@/components/TablaApadrinados";
+import TablaParticipaciones from "@/components/TablaParticipaciones";
 import PestanasCampana from "@/components/PestanasCampana";
 
 export const dynamic = "force-dynamic";
 
 // Dos campañas de la temporada, cada una en su pestaña (ver
 // PestanasCampana): captación de socios (regalo: un neceser) y venta de
-// participaciones de la lotería de Navidad (todavía sin implementar, de
-// momento solo el esqueleto). Cualquier jugador o socio ya clasificado
-// puede apuntar a quién ha apadrinado; el admin confirma el dinero que le
-// llega y la entrega del regalo. Ver prisma/schema.prisma (SocioApadrinado,
+// participaciones de la lotería de Navidad — mismo patrón en las dos
+// (autoservicio + confirmación del admin en dos pasos). Ver
+// prisma/schema.prisma (SocioApadrinado, ParticipacionLoteria,
 // CampanaSocios).
 export default async function CampanaSociosPage() {
   const { session, userId, esAdmin, rol } = await getViewer();
@@ -40,17 +41,21 @@ export default async function CampanaSociosPage() {
     );
   }
 
-  const [filas, candidatosPadrino, { precio: precioActual, publicada }] = await Promise.all([
+  const [filas, filasLoteria, candidatosPadrino, { precio: precioActual, precioLoteria, publicada }] = await Promise.all([
     prisma.socioApadrinado.findMany({
       orderBy: { fechaAlta: "desc" },
       include: { padrino: { select: { id: true, name: true, apodo: true } } },
+    }),
+    prisma.participacionLoteria.findMany({
+      orderBy: { fechaVenta: "desc" },
+      include: { vendedor: { select: { id: true, name: true, apodo: true } } },
     }),
     prisma.user.findMany({
       where: { rol: { in: ["JUGADOR", "SOCIO"] } },
       orderBy: [{ name: "asc" }],
       select: { id: true, name: true, apodo: true },
     }),
-    getCampanaSocios(),
+    getCampanas(),
   ]);
 
   // Mientras el admin no la publique, solo la ve él — un simple valor en
@@ -81,6 +86,25 @@ export default async function CampanaSociosPage() {
     padrinoHaPagado: f.padrinoHaPagado,
     regaloRecibido: f.regaloRecibido,
     padrino: f.padrino,
+  }));
+
+  const totalParticipaciones = filasLoteria.reduce((suma, f) => suma + f.cantidad, 0);
+  const participacionesPagadasAlVendedor = filasLoteria.filter((f) => f.pagadoAlVendedor).reduce((suma, f) => suma + f.cantidad, 0);
+  const participacionesVendedorHaPagado = filasLoteria.filter((f) => f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad, 0);
+  const participacionesEntregadas = filasLoteria.filter((f) => f.entregada).reduce((suma, f) => suma + f.cantidad, 0);
+  const totalCobradoLoteria = filasLoteria.filter((f) => f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad * f.precio, 0);
+  const totalPendienteLoteria = filasLoteria.filter((f) => !f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad * f.precio, 0);
+
+  const filasLoteriaParaPintar = filasLoteria.map((f) => ({
+    id: f.id,
+    nombre: f.nombre,
+    fechaVenta: fechaHoraMadrid(f.fechaVenta).fecha,
+    cantidad: f.cantidad,
+    precio: f.precio,
+    pagadoAlVendedor: f.pagadoAlVendedor,
+    vendedorHaPagado: f.vendedorHaPagado,
+    entregada: f.entregada,
+    vendedor: f.vendedor,
   }));
 
   return (
@@ -133,10 +157,58 @@ export default async function CampanaSociosPage() {
           </>
         }
         loteria={
-          <section className="card p-4 space-y-2">
-            <h2 className="font-display text-base">🎄 Lotería de Navidad</h2>
-            <p className="text-chalk/50 text-sm">Todavía por montar — de momento esto es solo el hueco reservado.</p>
-          </section>
+          <>
+            {esAdmin && (
+              <FormPrecioCampana
+                precioInicial={precioLoteria}
+                endpoint="/api/campana-loteria/precio"
+                etiqueta="Precio por participación (€)"
+              />
+            )}
+
+            <section className="card p-4 grid grid-cols-2 gap-3 text-sm">
+              <p className="text-chalk/60">
+                Participaciones: <span className="text-chalk font-display">{totalParticipaciones}</span>
+              </p>
+              <p className="text-chalk/60">
+                Pagaron al vendedor:{" "}
+                <span className="text-chalk font-display">
+                  {participacionesPagadasAlVendedor}/{totalParticipaciones}
+                </span>
+              </p>
+              <p className="text-chalk/60">
+                Vendedor pagó al admin:{" "}
+                <span className="text-chalk font-display">
+                  {participacionesVendedorHaPagado}/{totalParticipaciones}
+                </span>
+              </p>
+              <p className="text-chalk/60">
+                Entregadas:{" "}
+                <span className="text-chalk font-display">
+                  {participacionesEntregadas}/{totalParticipaciones}
+                </span>
+              </p>
+              <p className="text-chalk/60">
+                Cobrado: <span className="text-amarillobrillante font-display">{totalCobradoLoteria.toFixed(2)} €</span>
+              </p>
+              <p className="text-chalk/60">
+                Pendiente de cobro: <span className="text-coral font-display">{totalPendienteLoteria.toFixed(2)} €</span>
+              </p>
+            </section>
+
+            {filasLoteriaParaPintar.length === 0 ? (
+              <p className="text-chalk/50 text-sm">Todavía no se ha vendido ninguna participación.</p>
+            ) : (
+              <TablaParticipaciones
+                filas={filasLoteriaParaPintar}
+                esAdmin={esAdmin}
+                miId={userId}
+                candidatosVendedor={candidatosPadrino}
+              />
+            )}
+
+            <FormNuevaParticipacion esAdmin={esAdmin} candidatosVendedor={candidatosPadrino} precioActual={precioLoteria} />
+          </>
         }
       />
     </div>

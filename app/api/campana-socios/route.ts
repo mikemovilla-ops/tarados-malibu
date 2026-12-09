@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getCampanaSocios } from "@/lib/campanaSocios";
+import { getCampanas } from "@/lib/campanaSocios";
 
 // Cualquier jugador o socio puede apuntar a quién ha apadrinado —
 // normalmente a sí mismo; solo el admin puede apuntarlo a nombre de otro
@@ -26,7 +26,7 @@ export async function POST(req: Request) {
   const esAdmin = !!session.user.isAdmin;
   const padrinoFinal = esAdmin && padrinoId ? padrinoId : session.user.id;
 
-  const { precio } = await getCampanaSocios();
+  const { precio } = await getCampanas();
 
   const fila = await prisma.socioApadrinado.create({
     data: { nombre: nombre.trim(), padrinoId: padrinoFinal, precio },

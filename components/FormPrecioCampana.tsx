@@ -4,9 +4,17 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 
 // Solo el admin la ve (ver app/campana-socios/page.tsx) — cambia el precio
-// de la cuota para las altas nuevas, sin tocar las que ya se registraron
-// con el precio anterior.
-export default function FormPrecioCampana({ precioInicial }: { precioInicial: number }) {
+// de la campaña (socios o lotería) para las altas nuevas, sin tocar las
+// que ya se registraron con el precio anterior.
+export default function FormPrecioCampana({
+  precioInicial,
+  endpoint = "/api/campana-socios/precio",
+  etiqueta = "Precio de la cuota (€)",
+}: {
+  precioInicial: number;
+  endpoint?: string;
+  etiqueta?: string;
+}) {
   const router = useRouter();
   const [precio, setPrecio] = useState(precioInicial.toString());
   const [guardando, startTransition] = useTransition();
@@ -16,7 +24,7 @@ export default function FormPrecioCampana({ precioInicial }: { precioInicial: nu
     e.preventDefault();
     setGuardado(false);
     startTransition(async () => {
-      const res = await fetch("/api/campana-socios/precio", {
+      const res = await fetch(endpoint, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ precio: Number(precio) }),
@@ -30,7 +38,7 @@ export default function FormPrecioCampana({ precioInicial }: { precioInicial: nu
 
   return (
     <form onSubmit={guardar} className="flex items-center gap-2 text-sm">
-      <label className="text-chalk/60">Precio de la cuota (€)</label>
+      <label className="text-chalk/60">{etiqueta}</label>
       <input
         type="number"
         min={0}

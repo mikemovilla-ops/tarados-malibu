@@ -116,6 +116,7 @@ model User {
   asistenciasSocio AsistenciaSocio[]
   asistenciasPizza AsistenciaPizza[]
   apadrinamientos  SocioApadrinado[]
+  ventasLoteria    ParticipacionLoteria[]
 
   @@map("users")
 }
@@ -397,17 +398,18 @@ model Anuncio {
   @@map("anuncios")
 }
 
-// Precio actual de la cuota de socio de la campaña de captación (regalo:
-// un neceser) — fila única "actual", igual que Anuncio. El admin lo puede
-// cambiar sin tocar las filas ya creadas, que guardan el precio que tenían
-// en el momento de darse de alta (ver SocioApadrinado.precio). `publicada`
-// decide si la ve todo el equipo o solo el admin — así, cuando se anuncie
-// la campaña, basta con que el admin pulse un botón en la propia página,
-// sin que haga falta desplegar nada.
+// Configuración de las dos campañas de la temporada — fila única "actual",
+// igual que Anuncio. El admin puede cambiar cada precio sin tocar las
+// filas ya creadas (ver SocioApadrinado.precio / ParticipacionLoteria.precio,
+// que guardan el precio que tenían en su momento). `publicada` es
+// compartida por las dos pestañas (Socios y Lotería): así, cuando se
+// anuncien al equipo, basta con que el admin pulse un botón en la propia
+// página, sin que haga falta desplegar nada.
 model CampanaSocios {
-  id        String  @id @default("actual")
-  precio    Float   @default(0)
-  publicada Boolean @default(false)
+  id            String  @id @default("actual")
+  precio        Float   @default(0)
+  precioLoteria Float   @default(0)
+  publicada     Boolean @default(false)
 
   @@map("campana_socios")
 }
@@ -434,6 +436,32 @@ model SocioApadrinado {
   padrino User @relation(fields: [padrinoId], references: [id], onDelete: Cascade)
 
   @@map("socios_apadrinados")
+}
+
+// Venta de participaciones del décimo de lotería de Navidad: cada jugador
+// o socio puede apuntar a quién le ha comprado alguna. El comprador no
+// tiene por qué tener cuenta en la app, así que solo se guarda su nombre.
+// Mismo patrón de pago en dos pasos que SocioApadrinado (comprador →
+// vendedor → admin), pero aquí además hay cantidad (puede comprar más de
+// una participación) y, en vez de un regalo, lo que se entrega es la
+// propia participación (el papelito/foto del décimo).
+model ParticipacionLoteria {
+  id               String   @id @default(cuid())
+  nombre           String
+  vendedorId       String
+  fechaVenta       DateTime @default(now())
+  cantidad         Int      @default(1)
+  // El precio por participación en el momento de la venta — si luego el
+  // admin lo cambia, esta fila no se ve afectada.
+  precio           Float    @default(0)
+  pagadoAlVendedor Boolean  @default(false)
+  vendedorHaPagado Boolean  @default(false)
+  entregada        Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  vendedor User @relation(fields: [vendedorId], references: [id], onDelete: Cascade)
+
+  @@map("participaciones_loteria")
 }
 
 // Foro tipo comentarios: temas (padreId null) y respuestas planas (un solo

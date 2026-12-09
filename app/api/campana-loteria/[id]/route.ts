@@ -1,0 +1,73 @@
+import { NextResponse } from "next/server";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+
+// El vendedor de la fila puede corregir el nombre/fecha/cantidad y marcar
+// que el comprador ya le ha pagado a él — eso lo ve de primera mano. Que
+// el vendedor le haya hecho llegar ese dinero al admin, que se le haya
+// entregado la participación, o quién es el vendedor, solo lo toca el
+// admin (es dinero/papeleta que pasa por sus manos).
+export async function PATCH(req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+
+  const fila = await prisma.participacionLoteria.findUnique({ where: { id: params.id } });
+  if (!fila) {
+    return NextResponse.json({ error: "No encontrado." }, { status: 404 });
+  }
+
+  const esAdmin = !!session.user.isAdmin;
+  const esVendedor = fila.vendedorId === session.user.id;
+  if (!esAdmin && !esVendedor) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 403 });
+  }
+
+  const body = (await req.json()) as {
+    nombre?: string;
+    fechaVenta?: string;
+    cantidad?: number;
+    pagadoAlVendedor?: boolean;
+    vendedorHaPagado?: boolean;
+    entregada?: boolean;
+    vendedorId?: string;
+  };
+
+  const data: Record<string, unknown> = {};
+  if (body.nombre !== undefined) data.nombre = body.nombre.trim();
+  if (body.fechaVenta !== undefined) data.fechaVenta = new Date(body.fechaVenta);
+  if (body.cantidad !== undefined) data.cantidad = Math.max(1, Math.trunc(body.cantidad));
+  if (body.pagadoAlVendedor !== undefined) data.pagadoAlVendedor = body.pagadoAlVendedor;
+  if (esAdmin) {
+    if (body.vendedorHaPagado !== undefined) data.vendedorHaPagado = body.vendedorHaPagado;
+    if (body.entregada !== undefined) data.entregada = body.entregada;
+    if (body.vendedorId !== undefined) data.vendedorId = body.vendedorId;
+  }
+
+  const actualizado = await prisma.participacionLoteria.update({ where: { id: params.id }, data });
+
+  return NextResponse.json({ ok: true, fila: actualizado });
+}
+
+export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 401 });
+  }
+
+  const fila = await prisma.participacionLoteria.findUnique({ where: { id: params.id } });
+  if (!fila) {
+    return NextResponse.json({ error: "No encontrado." }, { status: 404 });
+  }
+
+  const esAdmin = !!session.user.isAdmin;
+  if (!esAdmin && fila.vendedorId !== session.user.id) {
+    return NextResponse.json({ error: "No autorizado." }, { status: 403 });
+  }
+
+  await prisma.participacionLoteria.delete({ where: { id: params.id } });
+
+  return NextResponse.json({ ok: true });
+}
