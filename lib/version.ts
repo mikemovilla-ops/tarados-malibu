@@ -24,6 +24,13 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.3",
+    fecha: "2026-12-09",
+    cambios: [
+      "Más avances en la campaña en preparación — de momento solo la ve el admin.",
+    ],
+  },
+  {
     version: "2.9.2",
     fecha: "2026-12-09",
     cambios: [
