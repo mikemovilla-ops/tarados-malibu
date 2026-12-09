@@ -125,7 +125,7 @@ export default async function CampanaSociosPage() {
       <PestanasCampana
         socios={
           <>
-            {esAdmin && <FormPrecioCampana precioInicial={precioActual} />}
+            {esAdmin && <FormPrecioCampana key="socios" precioInicial={precioActual} />}
 
             <section className="card p-4 grid grid-cols-2 gap-3 text-sm">
               <p className="text-chalk/60">
@@ -166,6 +166,7 @@ export default async function CampanaSociosPage() {
           <>
             {esAdmin && (
               <FormPrecioCampana
+                key="loteria"
                 precioInicial={precioLoteria}
                 endpoint="/api/campana-loteria/precio"
                 etiqueta="Precio por participación (€)"
