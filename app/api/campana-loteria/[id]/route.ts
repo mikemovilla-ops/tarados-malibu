@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { registrarEventoCampana } from "@/lib/eventos";
 
 // El vendedor de la fila puede corregir el nombre/fecha/cantidad y marcar
 // que el comprador ya le ha pagado a él — eso lo ve de primera mano. Que
@@ -48,6 +49,24 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const actualizado = await prisma.participacionLoteria.update({ where: { id: params.id }, data });
 
+  if (data.pagadoAlVendedor !== undefined) {
+    await registrarEventoCampana(
+      data.pagadoAlVendedor ? `${fila.nombre} ha pagado a su vendedor` : `${fila.nombre} ya no consta como pagado al vendedor`
+    );
+  }
+  if (data.vendedorHaPagado !== undefined) {
+    await registrarEventoCampana(
+      data.vendedorHaPagado
+        ? `El vendedor de ${fila.nombre} le ha pagado al admin`
+        : `El vendedor de ${fila.nombre} ya no consta como pagado al admin`
+    );
+  }
+  if (data.entregada !== undefined) {
+    await registrarEventoCampana(
+      data.entregada ? `Se le ha entregado la participación a ${fila.nombre}` : `${fila.nombre} ya no consta con la participación entregada`
+    );
+  }
+
   return NextResponse.json({ ok: true, fila: actualizado });
 }
 
@@ -68,6 +87,8 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
   }
 
   await prisma.participacionLoteria.delete({ where: { id: params.id } });
+
+  await registrarEventoCampana(`Se ha borrado la venta de participaciones a ${fila.nombre}`);
 
   return NextResponse.json({ ok: true });
 }

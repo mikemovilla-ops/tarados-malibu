@@ -11,3 +11,13 @@ export async function registrarEvento(partidoId: string, texto: string) {
     console.error("No se pudo registrar el evento del partido:", e);
   }
 }
+
+// Igual que registrarEvento pero para las campañas (Socios/Lotería) — no
+// está ligado a ningún partido.
+export async function registrarEventoCampana(texto: string) {
+  try {
+    await prisma.eventoCampana.create({ data: { texto } });
+  } catch (e) {
+    console.error("No se pudo registrar el evento de la campaña:", e);
+  }
+}

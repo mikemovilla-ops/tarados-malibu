@@ -464,6 +464,20 @@ model ParticipacionLoteria {
   @@map("participaciones_loteria")
 }
 
+// Registro de actividad de las dos campañas (ver EventoPartido para el
+// mismo patrón en un partido) — alguien apadrina, marca que ha pagado,
+// vende participaciones... Solo lo ve el admin (ver
+// app/campana-socios/page.tsx). A diferencia de EventoPartido no está
+// ligado a ningún partido, así que no se vacía nunca solo: es un registro
+// de toda la temporada, no de "qué está pasando ahora".
+model EventoCampana {
+  id    String   @id @default(cuid())
+  fecha DateTime @default(now())
+  texto String
+
+  @@map("eventos_campana")
+}
+
 // Foro tipo comentarios: temas (padreId null) y respuestas planas (un solo
 // nivel, sin sub-hilos). Puede participar (abrir un tema o responder)
 // cualquier jugador (activo o ayuda) y cualquier socio al día de su cuota

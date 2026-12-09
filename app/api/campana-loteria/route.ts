@@ -3,6 +3,8 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getCampanas } from "@/lib/campanaSocios";
+import { registrarEventoCampana } from "@/lib/eventos";
+import { nombreMostrado } from "@/lib/jugadores";
 
 // Cualquier jugador o socio puede apuntar a quién le ha comprado
 // participaciones — normalmente a sí mismo; solo el admin puede apuntarlo
@@ -37,6 +39,17 @@ export async function POST(req: Request) {
   const fila = await prisma.participacionLoteria.create({
     data: { nombre: nombre.trim(), vendedorId: vendedorFinal, cantidad: cantidadFinal, precio: precioLoteria },
   });
+
+  // El nombre que sale en el registro es el del vendedor de verdad, no
+  // necesariamente quien ha rellenado el formulario (el admin puede
+  // apuntarlo a nombre de otro).
+  const vendedor = await prisma.user.findUnique({
+    where: { id: vendedorFinal },
+    select: { name: true, apodo: true },
+  });
+  await registrarEventoCampana(
+    `${vendedor ? nombreMostrado(vendedor) : "Alguien"} ha vendido ${cantidadFinal} participación(es) a ${nombre.trim()}`
+  );
 
   return NextResponse.json({ ok: true, fila });
 }

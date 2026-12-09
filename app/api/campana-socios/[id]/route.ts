@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { registrarEventoCampana } from "@/lib/eventos";
 
 // El padrino de la fila puede corregir el nombre/fecha y marcar que el
 // nuevo socio ya le ha pagado a él — eso lo ve de primera mano. Que el
@@ -46,6 +47,24 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   const actualizado = await prisma.socioApadrinado.update({ where: { id: params.id }, data });
 
+  if (data.pagadoAlPadrino !== undefined) {
+    await registrarEventoCampana(
+      data.pagadoAlPadrino ? `${fila.nombre} ha pagado a su padrino` : `${fila.nombre} ya no consta como pagado al padrino`
+    );
+  }
+  if (data.padrinoHaPagado !== undefined) {
+    await registrarEventoCampana(
+      data.padrinoHaPagado
+        ? `El padrino de ${fila.nombre} le ha pagado al admin`
+        : `El padrino de ${fila.nombre} ya no consta como pagado al admin`
+    );
+  }
+  if (data.regaloRecibido !== undefined) {
+    await registrarEventoCampana(
+      data.regaloRecibido ? `${fila.nombre} ha recibido el regalo` : `${fila.nombre} ya no consta con el regalo recibido`
+    );
+  }
+
   return NextResponse.json({ ok: true, fila: actualizado });
 }
 
@@ -66,6 +85,8 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
   }
 
   await prisma.socioApadrinado.delete({ where: { id: params.id } });
+
+  await registrarEventoCampana(`Se ha borrado a ${fila.nombre} de la lista de apadrinados`);
 
   return NextResponse.json({ ok: true });
 }

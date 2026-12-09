@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { fechaHoraMadrid } from "@/lib/fechas";
+import { fechaHoraMadrid, formatFechaHora } from "@/lib/fechas";
 import { getViewer, puedeVerDetalles } from "@/lib/viewer";
 import { getCampanas } from "@/lib/campanaSocios";
 import BotonEntrarGoogle from "@/components/BotonEntrarGoogle";
@@ -10,6 +10,7 @@ import FormPublicarCampana from "@/components/FormPublicarCampana";
 import TablaApadrinados from "@/components/TablaApadrinados";
 import TablaParticipaciones from "@/components/TablaParticipaciones";
 import PestanasCampana from "@/components/PestanasCampana";
+import SeccionDesplegable from "@/components/SeccionDesplegable";
 
 export const dynamic = "force-dynamic";
 
@@ -41,22 +42,27 @@ export default async function CampanaSociosPage() {
     );
   }
 
-  const [filas, filasLoteria, candidatosPadrino, { precio: precioActual, precioLoteria, publicada }] = await Promise.all([
-    prisma.socioApadrinado.findMany({
-      orderBy: { fechaAlta: "desc" },
-      include: { padrino: { select: { id: true, name: true, apodo: true } } },
-    }),
-    prisma.participacionLoteria.findMany({
-      orderBy: { fechaVenta: "desc" },
-      include: { vendedor: { select: { id: true, name: true, apodo: true } } },
-    }),
-    prisma.user.findMany({
-      where: { rol: { in: ["JUGADOR", "SOCIO"] } },
-      orderBy: [{ name: "asc" }],
-      select: { id: true, name: true, apodo: true },
-    }),
-    getCampanas(),
-  ]);
+  const [filas, filasLoteria, candidatosPadrino, { precio: precioActual, precioLoteria, publicada }, eventos] =
+    await Promise.all([
+      prisma.socioApadrinado.findMany({
+        orderBy: { fechaAlta: "desc" },
+        include: { padrino: { select: { id: true, name: true, apodo: true } } },
+      }),
+      prisma.participacionLoteria.findMany({
+        orderBy: { fechaVenta: "desc" },
+        include: { vendedor: { select: { id: true, name: true, apodo: true } } },
+      }),
+      prisma.user.findMany({
+        where: { rol: { in: ["JUGADOR", "SOCIO"] } },
+        orderBy: [{ name: "asc" }],
+        select: { id: true, name: true, apodo: true },
+      }),
+      getCampanas(),
+      // Solo hace falta pedirlo si lo va a ver el admin.
+      esAdmin
+        ? prisma.eventoCampana.findMany({ orderBy: { fecha: "desc" }, take: 100 })
+        : Promise.resolve([]),
+    ]);
 
   // Mientras el admin no la publique, solo la ve él — un simple valor en
   // la base de datos (ver FormPublicarCampana), no un bloque de código que
@@ -211,6 +217,22 @@ export default async function CampanaSociosPage() {
           </>
         }
       />
+
+      {esAdmin && (
+        <SeccionDesplegable titulo="Actividad" abiertoInicial={false}>
+          {eventos.length === 0 ? (
+            <p className="text-chalk/50 text-sm">Todavía no ha pasado nada.</p>
+          ) : (
+            <div className="space-y-1 text-sm">
+              {eventos.map((e) => (
+                <p key={e.id} className="text-chalk/60">
+                  <span className="text-chalk/40">{formatFechaHora(e.fecha)}</span> — {e.texto}
+                </p>
+              ))}
+            </div>
+          )}
+        </SeccionDesplegable>
+      )}
     </div>
   );
 }
