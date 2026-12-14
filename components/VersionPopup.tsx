@@ -41,7 +41,7 @@ export default function VersionPopup() {
                 <div className="flex items-center gap-2 pb-2">
                   <div className="h-px flex-1 bg-amarillobrillante/30" />
                   <span className="font-display text-[10px] uppercase tracking-widest text-amarillobrillante">
-                    Hito
+                    {entrada.version === "1.0.0" ? "Primera versión" : "Hito"}
                   </span>
                   <div className="h-px flex-1 bg-amarillobrillante/30" />
                 </div>
