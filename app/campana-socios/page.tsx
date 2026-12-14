@@ -6,6 +6,7 @@ import BotonEntrarGoogle from "@/components/BotonEntrarGoogle";
 import FormNuevoApadrinado from "@/components/FormNuevoApadrinado";
 import FormNuevaParticipacion from "@/components/FormNuevaParticipacion";
 import FormPrecioCampana from "@/components/FormPrecioCampana";
+import FormCantidadCampana from "@/components/FormCantidadCampana";
 import FormPublicarCampana from "@/components/FormPublicarCampana";
 import TablaApadrinados from "@/components/TablaApadrinados";
 import TablaParticipaciones from "@/components/TablaParticipaciones";
@@ -42,8 +43,13 @@ export default async function CampanaSociosPage() {
     );
   }
 
-  const [filas, filasLoteria, candidatosPadrino, { precio: precioActual, precioLoteria, publicada }, eventos] =
-    await Promise.all([
+  const [
+    filas,
+    filasLoteria,
+    candidatosPadrino,
+    { precio: precioActual, precioLoteria, publicada, totalNeceseres, totalParticipaciones },
+    eventos,
+  ] = await Promise.all([
       prisma.socioApadrinado.findMany({
         orderBy: { fechaAlta: "desc" },
         include: { padrino: { select: { id: true, name: true, apodo: true } } },
@@ -94,12 +100,16 @@ export default async function CampanaSociosPage() {
     padrino: f.padrino,
   }));
 
-  const totalParticipaciones = filasLoteria.reduce((suma, f) => suma + f.cantidad, 0);
+  const participacionesVendidas = filasLoteria.reduce((suma, f) => suma + f.cantidad, 0);
   const participacionesPagadasAlVendedor = filasLoteria.filter((f) => f.pagadoAlVendedor).reduce((suma, f) => suma + f.cantidad, 0);
   const participacionesVendedorHaPagado = filasLoteria.filter((f) => f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad, 0);
   const participacionesEntregadas = filasLoteria.filter((f) => f.entregada).reduce((suma, f) => suma + f.cantidad, 0);
   const totalCobradoLoteria = filasLoteria.filter((f) => f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad * f.precio, 0);
   const totalPendienteLoteria = filasLoteria.filter((f) => !f.vendedorHaPagado).reduce((suma, f) => suma + f.cantidad * f.precio, 0);
+  // Cuántas quedan sin vender/repartir todavía, descontando lo ya
+  // comprometido (vendido/apadrinado), no solo lo entregado de verdad.
+  const participacionesRestantes = totalParticipaciones - participacionesVendidas;
+  const neceseresRestantes = totalNeceseres - totalAltas;
 
   const filasLoteriaParaPintar = filasLoteria.map((f) => ({
     id: f.id,
@@ -125,11 +135,27 @@ export default async function CampanaSociosPage() {
       <PestanasCampana
         socios={
           <>
-            {esAdmin && <FormPrecioCampana key="socios" precioInicial={precioActual} />}
+            {esAdmin && (
+              <div className="space-y-2">
+                <FormPrecioCampana key="precio-socios" precioInicial={precioActual} />
+                <FormCantidadCampana
+                  key="cantidad-socios"
+                  cantidadInicial={totalNeceseres}
+                  endpoint="/api/campana-socios/stock"
+                  etiqueta="Neceseres en total"
+                />
+              </div>
+            )}
 
             <section className="card p-4 grid grid-cols-2 gap-3 text-sm">
               <p className="text-chalk/60">
                 Altas: <span className="text-chalk font-display">{totalAltas}</span>
+              </p>
+              <p className="text-chalk/60">
+                Neceseres restantes:{" "}
+                <span className={`font-display ${neceseresRestantes < 0 ? "text-coral" : "text-chalk"}`}>
+                  {neceseresRestantes}
+                </span>
               </p>
               <p className="text-chalk/60">
                 Pagaron al padrino: <span className="text-chalk font-display">{pagadoAlPadrino}/{totalAltas}</span>
@@ -165,34 +191,48 @@ export default async function CampanaSociosPage() {
         loteria={
           <>
             {esAdmin && (
-              <FormPrecioCampana
-                key="loteria"
-                precioInicial={precioLoteria}
-                endpoint="/api/campana-loteria/precio"
-                etiqueta="Precio por participación (€)"
-              />
+              <div className="space-y-2">
+                <FormPrecioCampana
+                  key="precio-loteria"
+                  precioInicial={precioLoteria}
+                  endpoint="/api/campana-loteria/precio"
+                  etiqueta="Precio por participación (€)"
+                />
+                <FormCantidadCampana
+                  key="cantidad-loteria"
+                  cantidadInicial={totalParticipaciones}
+                  endpoint="/api/campana-loteria/stock"
+                  etiqueta="Participaciones en total"
+                />
+              </div>
             )}
 
             <section className="card p-4 grid grid-cols-2 gap-3 text-sm">
               <p className="text-chalk/60">
-                Participaciones: <span className="text-chalk font-display">{totalParticipaciones}</span>
+                Vendidas: <span className="text-chalk font-display">{participacionesVendidas}</span>
+              </p>
+              <p className="text-chalk/60">
+                Quedan:{" "}
+                <span className={`font-display ${participacionesRestantes < 0 ? "text-coral" : "text-chalk"}`}>
+                  {participacionesRestantes}
+                </span>
               </p>
               <p className="text-chalk/60">
                 Pagaron al vendedor:{" "}
                 <span className="text-chalk font-display">
-                  {participacionesPagadasAlVendedor}/{totalParticipaciones}
+                  {participacionesPagadasAlVendedor}/{participacionesVendidas}
                 </span>
               </p>
               <p className="text-chalk/60">
                 Vendedor pagó al admin:{" "}
                 <span className="text-chalk font-display">
-                  {participacionesVendedorHaPagado}/{totalParticipaciones}
+                  {participacionesVendedorHaPagado}/{participacionesVendidas}
                 </span>
               </p>
               <p className="text-chalk/60">
                 Entregadas:{" "}
                 <span className="text-chalk font-display">
-                  {participacionesEntregadas}/{totalParticipaciones}
+                  {participacionesEntregadas}/{participacionesVendidas}
                 </span>
               </p>
               <p className="text-chalk/60">

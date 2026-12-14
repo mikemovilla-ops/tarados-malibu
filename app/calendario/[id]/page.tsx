@@ -438,24 +438,30 @@ export default async function PartidoPage({ params }: { params: { id: string } }
       {puedeVotar && !partido.cerrado && (
         <section className="card p-4 space-y-3">
           <h2 className="font-display text-base">Vota</h2>
-          <p className="text-chalk/50 text-xs">
-            Entre los convocados y los socios confirmados como asistentes — se cuenta al cerrar la jornada. Puedes
-            cambiar tu voto hasta entonces.
-          </p>
-          <VotarPremio
-            partidoId={partido.id}
-            tipo="ESSENZAL"
-            etiqueta="🏆 Jugador Essenzal"
-            candidatos={candidatosEssenzal}
-            miVotoInicial={miVotoEssenzal}
-          />
-          <VotarPremio
-            partidoId={partido.id}
-            tipo="VAYA_DIA"
-            etiqueta="🙈 ¡Vaya día!"
-            candidatos={convocadosOpciones}
-            miVotoInicial={miVotoVayaDia}
-          />
+          {new Date() < partido.fecha ? (
+            <p className="text-chalk/50 text-sm">Podrás votar en cuanto empiece el partido.</p>
+          ) : (
+            <>
+              <p className="text-chalk/50 text-xs">
+                Entre los convocados y los socios confirmados como asistentes — se cuenta al cerrar la jornada. Puedes
+                cambiar tu voto hasta entonces.
+              </p>
+              <VotarPremio
+                partidoId={partido.id}
+                tipo="ESSENZAL"
+                etiqueta="🏆 Jugador Essenzal"
+                candidatos={candidatosEssenzal}
+                miVotoInicial={miVotoEssenzal}
+              />
+              <VotarPremio
+                partidoId={partido.id}
+                tipo="VAYA_DIA"
+                etiqueta="🙈 ¡Vaya día!"
+                candidatos={convocadosOpciones}
+                miVotoInicial={miVotoVayaDia}
+              />
+            </>
+          )}
         </section>
       )}
           </>

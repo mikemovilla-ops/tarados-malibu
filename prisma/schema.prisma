@@ -410,6 +410,11 @@ model CampanaSocios {
   precio        Float   @default(0)
   precioLoteria Float   @default(0)
   publicada     Boolean @default(false)
+  // Cuántos neceseres y participaciones tenemos en total, para saber
+  // cuántos quedan sin repartir/vender (se resta lo ya entregado/vendido
+  // según las filas de SocioApadrinado/ParticipacionLoteria).
+  totalNeceseres       Int @default(0)
+  totalParticipaciones Int @default(0)
 
   @@map("campana_socios")
 }

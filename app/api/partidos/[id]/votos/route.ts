@@ -31,6 +31,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   const partido = await prisma.partido.findUnique({
     where: { id: params.id },
     select: {
+      fecha: true,
       cerrado: true,
       convocatorias: { where: { convocado: true }, select: { userId: true } },
       asistenciasSocio: { where: { confirmado: true }, select: { userId: true } },
@@ -41,6 +42,11 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
   if (partido.cerrado) {
     return NextResponse.json({ error: "La jornada ya está cerrada, no se puede votar." }, { status: 400 });
+  }
+  // No tiene sentido votar quién ha sido el mejor/peor del partido antes
+  // de que haya ni empezado.
+  if (new Date() < partido.fecha) {
+    return NextResponse.json({ error: "Todavía no ha empezado el partido." }, { status: 400 });
   }
 
   const convocadosIds = new Set(partido.convocatorias.map((c) => c.userId));

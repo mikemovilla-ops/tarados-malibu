@@ -24,6 +24,15 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.5",
+    fecha: "2026-12-14",
+    cambios: [
+      "Ya no se puede votar a Jugador Essenzal / ¡Vaya día! antes de que empiece el partido.",
+      "En Campañas, el admin puede fijar cuántos neceseres y participaciones de lotería hay en total, y se ve cuántos quedan.",
+      "Arreglado que, en Campañas, cambiar de pestaña repetidas veces duplicara las etiquetas de precio/cantidad.",
+    ],
+  },
+  {
     version: "2.9.4",
     fecha: "2026-12-09",
     hito: true,
