@@ -15,7 +15,7 @@ export default function Novedades() {
             <div className="flex items-center gap-3 py-2">
               <div className="h-px flex-1 bg-amarillobrillante/30" />
               <span className="font-display text-xs uppercase tracking-widest text-amarillobrillante">
-                Primera versión
+                Hito
               </span>
               <div className="h-px flex-1 bg-amarillobrillante/30" />
             </div>

@@ -24,6 +24,13 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.6",
+    fecha: "2026-12-14",
+    cambios: [
+      "Corregida la etiqueta \"Primera versión\" que separaba las versiones grandes en Novedades — salía igual en las cuatro, ahora dice \"Hito\".",
+    ],
+  },
+  {
     version: "2.9.5",
     fecha: "2026-12-14",
     cambios: [
