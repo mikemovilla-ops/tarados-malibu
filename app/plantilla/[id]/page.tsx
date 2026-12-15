@@ -150,7 +150,18 @@ export default async function FichaJugadorPage({ params }: { params: { id: strin
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
                   {p.golesFavor !== null && p.golesContra !== null && (
-                    <span className="font-display text-amarillobrillante text-sm">
+                    <span
+                      className={`font-display text-sm ${
+                        // Mismo criterio que en Calendario: victoria/empate/derrota
+                        // es siempre golesFavor vs golesContra, sin importar si
+                        // jugamos en casa o fuera.
+                        p.golesFavor > p.golesContra
+                          ? "text-green-400"
+                          : p.golesFavor < p.golesContra
+                            ? "text-coral"
+                            : "text-chalk/70"
+                      }`}
+                    >
                       {p.esLocal ? p.golesFavor : p.golesContra}-{p.esLocal ? p.golesContra : p.golesFavor}
                     </span>
                   )}

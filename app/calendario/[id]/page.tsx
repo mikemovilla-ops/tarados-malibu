@@ -186,6 +186,15 @@ export default async function PartidoPage({ params }: { params: { id: string } }
     (j) => j.estado === "ACTIVO" && !convocatoriaInicial[j.id]?.convocado
   );
   const jugado = partido.golesFavor !== null && partido.golesContra !== null;
+  // Mismo criterio que en Calendario: victoria/empate/derrota es siempre
+  // golesFavor vs golesContra, sin importar si jugamos en casa o fuera.
+  const colorResultado = !jugado
+    ? ""
+    : partido.golesFavor! > partido.golesContra!
+      ? "text-green-400"
+      : partido.golesFavor! < partido.golesContra!
+        ? "text-coral"
+        : "text-chalk/70";
   const convocadosOpciones = convocados.map((c) => ({ id: c.user.id, nombre: nombreMostrado(c.user) }));
 
   const asistenciaInicial: Record<string, { declarado: boolean; confirmado: boolean }> = {};
@@ -269,7 +278,7 @@ export default async function PartidoPage({ params }: { params: { id: string } }
           </p>
         )}
         {jugado && (
-          <p className="font-display text-3xl text-amarillobrillante pt-2">
+          <p className={`font-display text-3xl pt-2 ${colorResultado}`}>
             {partido.esLocal ? partido.golesFavor : partido.golesContra} - {partido.esLocal ? partido.golesContra : partido.golesFavor}
           </p>
         )}
@@ -500,7 +509,9 @@ export default async function PartidoPage({ params }: { params: { id: string } }
                         {jugado && (
                           <>
                             {" — "}
-                            {partido.golesFavor} - {partido.golesContra}
+                            <span className={`font-display ${colorResultado}`}>
+                              {partido.golesFavor} - {partido.golesContra}
+                            </span>
                             {partido.golesPropiaPuerta > 0 && ` (${partido.golesPropiaPuerta} en propia)`}
                           </>
                         )}

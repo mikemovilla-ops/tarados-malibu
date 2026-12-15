@@ -321,12 +321,21 @@ export default async function HomePage() {
         <section className="card p-5 space-y-1">
           <h2 className="font-display text-lg">Último resultado</h2>
           {(() => {
+            // Mismo criterio que en Calendario: victoria/empate/derrota es
+            // siempre golesFavor vs golesContra, sin importar si jugamos en
+            // casa o fuera.
+            const colorResultado =
+              ultimoPartido.golesFavor! > ultimoPartido.golesContra!
+                ? "text-green-400"
+                : ultimoPartido.golesFavor! < ultimoPartido.golesContra!
+                  ? "text-coral"
+                  : "text-chalk/70";
             const info = (
               <div className="space-y-1">
                 <p className="text-chalk flex items-center justify-between gap-2">
                   <span>
                     {ultimoPartido.esLocal ? "Tarados Malibú" : ultimoPartido.rival}{" "}
-                    <span className="font-display text-amarillobrillante">
+                    <span className={`font-display ${colorResultado}`}>
                       {ultimoPartido.esLocal ? ultimoPartido.golesFavor : ultimoPartido.golesContra} -{" "}
                       {ultimoPartido.esLocal ? ultimoPartido.golesContra : ultimoPartido.golesFavor}
                     </span>{" "}

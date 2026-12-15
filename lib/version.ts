@@ -24,6 +24,13 @@ export type EntradaVersion = {
 
 export const HISTORIAL_VERSIONES: EntradaVersion[] = [
   {
+    version: "2.9.7",
+    fecha: "2026-12-15",
+    cambios: [
+      "El resultado de un partido se ve en verde (ganado), rojo (perdido) o gris (empate) en todos los sitios donde sale — antes solo pasaba en Calendario.",
+    ],
+  },
+  {
     version: "2.9.6",
     fecha: "2026-12-14",
     cambios: [
